@@ -30,6 +30,11 @@ config IOMMU_TESTDEV
     default y if TEST_DEVICES
     depends on PCI
 
+config PCI_RAM_STUB
+    bool
+    default y if PCI_DEVICES
+    depends on PCI
+
 config EDU
     bool
     default y if TEST_DEVICES
@@ -39,6 +44,35 @@ config I2C_ECHO
     bool
     default y if TEST_DEVICES
     depends on I2C
+
+config HDX_I2C_VIDEO
+    bool
+    depends on I2C
+
+config HDX_IPC
+    bool
+    depends on PCI
+
+config HDX_MSG_UNIT
+    bool
+    default y
+
+config HDX_FPGA_UART
+    bool
+    default y if PCI
+    depends on PCI
+
+config HDX_DAVINCI
+    bool
+    depends on PCI
+
+config HDX_TRIMEDIA
+    bool
+    depends on PCI
+
+config HDX_DM642
+    bool
+    depends on PCI
 
 config PL310
     bool

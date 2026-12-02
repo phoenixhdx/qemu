@@ -36,8 +36,13 @@ static void miim_read_cycle(eTSEC *etsec)
     uint16_t value;
 
     phy  = (etsec->regs[MIIMADD].value >> 8) & 0x1F;
-    (void)phy; /* Unreferenced */
     addr = etsec->regs[MIIMADD].value & 0x1F;
+
+    if (etsec->phy_address >= 0 && phy != etsec->phy_address) {
+        /* Nothing on the bus at this address: lines float high */
+        etsec->regs[MIIMSTAT].value = 0xffff;
+        return;
+    }
 
     switch (addr) {
     case MII_BMCR:
@@ -47,7 +52,29 @@ static void miim_read_cycle(eTSEC *etsec)
         value = etsec->phy_status;
         break;
     case MII_STAT1000:
-        value = MII_STAT1000_LOK | MII_STAT1000_ROK;
+        /* no gigabit on the 10/100 board PHYs */
+        value = etsec->phy_address >= 0 ? 0 : MII_STAT1000_LOK | MII_STAT1000_ROK;
+        break;
+    case MII_PHYID1:
+        value = etsec->phy_id >> 16;
+        break;
+    case MII_PHYID2:
+        value = etsec->phy_id & 0xffff;
+        break;
+    case MII_ANAR:
+    case MII_ANLPAR:
+        /*
+         * Board PHYs (phy-address set): advertise and see 10/100 half/full,
+         * so Linux resolves 100 Mb/s full duplex, like the HDX's link.
+         */
+        value = etsec->phy_address >= 0 ? 0x01e1 : 0;
+        break;
+    case 0x11:
+        /*
+         * Marvell 88E1xxx PHY specific status: 100 Mb/s, full duplex,
+         * speed/duplex resolved, link up (what firmware PHY drivers poll).
+         */
+        value = (etsec->phy_id & 0xfffffff0) == 0x01410cc0 ? 0x6c00 : 0;
         break;
     default:
         value = 0x0;
@@ -78,7 +105,16 @@ static void miim_write_cycle(eTSEC *etsec)
 
     switch (addr) {
     case MII_BMCR:
-        etsec->phy_control = value & ~(MII_BMCR_RESET | MII_BMCR_FD);
+        /*
+         * RESET and ANRESTART are self-clearing: a real PHY finishes the
+         * reset / starts autonegotiation immediately and clears the bit, so
+         * never report them back as still set. Linux's phylib polls BMCR
+         * waiting for ANRESTART to clear before it considers the link up; if
+         * it stayed set the link would never come up (FD is kept masked as
+         * before so the control word matches what older firmware expects).
+         */
+        etsec->phy_control = value &
+            ~(MII_BMCR_RESET | MII_BMCR_FD | MII_BMCR_ANRESTART);
         break;
     default:
         break;

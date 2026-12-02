@@ -442,3 +442,66 @@ iommu_testdev_dma_read(uint64_t gva, uint32_t len) "gva=0x%" PRIx64 " len=%u"
 iommu_testdev_dma_verify(uint32_t expected, uint32_t actual) "expected=0x%x actual=0x%x"
 iommu_testdev_dma_result(uint32_t result) "DMA completed result=0x%x"
 iommu_testdev_dma_armed(bool armed) "armed=%d"
+
+# hdx-i2c-video.c
+hdx_i2c_video_write(const char *chip, uint8_t addr, uint8_t reg, uint8_t val) "%s @ 0x%02x: reg 0x%02x <= 0x%02x"
+hdx_i2c_video_read(const char *chip, uint8_t addr, uint8_t reg, uint8_t val) "%s @ 0x%02x: reg 0x%02x => 0x%02x"
+
+# hdx-ipc.c
+hdx_ipc_semaphore(bool locked) "global semaphore locked=%d"
+
+# hdx-msg-unit.c
+hdx_msg_unit_write(uint64_t off, uint64_t val) "message unit: +0x%" PRIx64 " <= 0x%" PRIx64
+hdx_msg_unit_read(uint64_t off, uint64_t val) "message unit: +0x%" PRIx64 " => 0x%" PRIx64
+hdx_msg_unit_msg(uint32_t msg) "message unit: message 0x%08x"
+hdx_msg_unit_irq(int level) "message unit: irq %d"
+
+# hdx-davinci.c
+hdx_davinci_stage(const char *dev, int stage) "%s: etapa %d"
+hdx_davinci_printf(const char *dev, const char *text) "%s: printf: %s"
+hdx_davinci_rx(const char *dev, const char *msg) "%s: <- %s"
+hdx_davinci_tx(const char *dev, const char *msg) "%s: -> %s"
+hdx_davinci_input(const char *dev, uint32_t handle, uint32_t phys, uint32_t len) "%s: Input 0x%x: bufer 0x%08x, %u B de paquetes"
+hdx_davinci_frame(const char *dev, unsigned w, unsigned h) "%s: imagen %ux%u"
+hdx_davinci_doorbell(const char *dev, uint64_t val) "%s: doorbell 0x%08" PRIx64
+hdx_davinci_reg_write(const char *dev, uint64_t off, uint64_t val) "%s: BAR2 +0x%" PRIx64 " <= 0x%" PRIx64
+
+# hdx-trimedia.c
+hdx_trimedia_write(const char *dev, uint64_t off, uint64_t val) "%s: +0x%" PRIx64 " <= 0x%" PRIx64
+hdx_trimedia_bell(const char *dev, const char *what, uint32_t val) "%s: doorbell (%s) 0x%08x"
+hdx_trimedia_stage(const char *dev, int stage) "%s: etapa %d"
+hdx_trimedia_printf(const char *dev, const char *text) "%s: printf: %s"
+hdx_trimedia_rx(const char *dev, const char *msg) "%s: <- %s"
+hdx_trimedia_tx(const char *dev, const char *msg) "%s: -> %s"
+hdx_trimedia_wav(const char *dev, int player, int rate, int open) "%s: WavPlayer %d %d Hz open=%d"
+
+# hdx-dm642.c
+hdx_dm642_write(const char *dev, uint64_t off, uint64_t val) "%s: +0x%" PRIx64 " <= 0x%" PRIx64
+hdx_dm642_mem(const char *dev, uint64_t off, uint64_t val) "%s: the memory of the DSP: +0x%" PRIx64 " <= 0x%" PRIx64
+hdx_dm642_io(const char *dev, uint64_t off, uint64_t val) "%s: io +0x%" PRIx64 " <= 0x%" PRIx64
+hdx_dm642_reg(const char *dev, const char *reg, uint32_t val) "%s: %s = 0x%08x"
+hdx_dm642_page(const char *dev, uint32_t page) "%s: the window shows the page %u"
+hdx_dm642_xfer(const char *dev, uint32_t dsp, uint32_t pci, uint32_t len, const char *dir) "%s: 0x%08x -> 0x%08x, %u bytes (%s)"
+hdx_dm642_error(const char *dev, const char *what, uint64_t addr) "%s: %s (0x%" PRIx64 ")"
+hdx_dm642_irq(const char *dev, int level) "%s: irq %d"
+hdx_dm642_bell(const char *dev, const char *what) "%s: %s"
+hdx_dm642_inject(const char *dev, const char *what) "%s: the injection: %s"
+
+# hdx-dm642-fw.c
+hdx_dm642_fw_printf(const char *dev, const char *text) "%s: %s"
+hdx_dm642_fw_rx(const char *dev, const char *msg) "%s: <- %s"
+hdx_dm642_fw_tx(const char *dev, const char *msg) "%s: -> %s"
+
+# hdx-pixelworks.c
+hdx_pixelworks_msg(uint32_t seq, uint8_t opcode, int len, uint8_t interface) "the chip answers the message %u (opcode 0x%02x, %d bytes, interface %d)"
+hdx_pixelworks_crc_error(uint8_t opcode) "the message (opcode 0x%02x) has a bad CRC: it is dropped"
+hdx_pixelworks_error(int len, uint8_t field) "the message is malformed (%d bytes, the length field is 0x%02x): it is dropped"
+hdx_pixelworks_unknown(uint8_t opcode) "the opcode 0x%02x is not known: the chip says nothing"
+
+# hdx-fpga-uart.c
+hdx_fpga_uart_tx(int port, uint8_t data) "port %d: TX 0x%02x"
+hdx_fpga_uart_rx(int port, uint8_t data) "port %d: RX 0x%02x"
+hdx_fpga_uart_dataread(int port) "port %d: data register read"
+hdx_fpga_uart_jccp_tx(int port, uint8_t cmd, uint8_t item, unsigned int len) "port %d: JCCP+ command %02x %02x (%u bytes)"
+hdx_fpga_uart_jccp_rx(int port, uint8_t cmd, uint8_t item, unsigned int len) "port %d: JCCP+ answer %02x %02x (%u bytes)"
+hdx_fpga_uart_jccp_unknown(int port, uint8_t cmd, uint8_t item) "port %d: JCCP+ unknown command %02x %02x"

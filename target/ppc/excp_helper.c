@@ -566,6 +566,9 @@ static void powerpc_excp_6xx(PowerPCCPU *cpu, int excp)
         powerpc_mcheck_checkstop(env);
         /* machine check exceptions don't have ME set */
         new_msr &= ~((target_ulong)1 << MSR_ME);
+        /* the TEA of ppc_cpu_do_transaction_failed() (SRR1 bit 13) */
+        msr |= env->error_code & 0x00040000;
+        env->error_code = 0;
         break;
     case POWERPC_EXCP_DSI:       /* Data storage exception                   */
         trace_ppc_excp_dsi(env->spr[SPR_DSISR], env->spr[SPR_DAR]);

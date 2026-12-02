@@ -101,6 +101,14 @@ static void ppc6xx_tlb_store(CPUPPCState *env, target_ulong EPN, int way,
                   EPN, pte0, pte1);
     /* Invalidate any pending reference in QEMU for this virtual address */
     ppc6xx_tlb_invalidate_virt2(env, EPN, is_code, 1);
+    /*
+     * The entry being replaced may map a different page: drop it from
+     * QEMU's TLB too, otherwise that translation outlives the guest TLB
+     * entry and a later tlbie of that address cannot find it.
+     */
+    if (pte_is_valid(tlb->pte0)) {
+        tlb_flush_page(env_cpu(env), tlb->EPN);
+    }
     tlb->pte0 = pte0;
     tlb->pte1 = pte1;
     tlb->EPN = EPN;

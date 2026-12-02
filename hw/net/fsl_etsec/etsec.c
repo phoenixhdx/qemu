@@ -344,6 +344,16 @@ static void etsec_reset(DeviceState *d)
         MII_BMSR_100T2_HD | MII_BMSR_100T2_FD |
         MII_BMSR_10T_HD   | MII_BMSR_10T_FD   |
         MII_BMSR_100TX_HD | MII_BMSR_100TX_FD | MII_BMSR_100T4;
+    if (etsec->phy_address >= 0) {
+        /*
+         * Board PHY: a 10/100 part like the HDX's Micrel (BMSR 0x782c read
+         * off a real unit: 10/100 half/full, autoneg done, link up).
+         */
+        etsec->phy_status =
+            MII_BMSR_100TX_FD | MII_BMSR_100TX_HD | MII_BMSR_10T_FD |
+            MII_BMSR_10T_HD   | MII_BMSR_AN_COMP  | MII_BMSR_AUTONEG |
+            MII_BMSR_LINK_ST;
+    }
 
     etsec_update_irq(etsec);
 }
@@ -417,6 +427,8 @@ static void etsec_instance_init(Object *obj)
 
 static const Property etsec_properties[] = {
     DEFINE_NIC_PROPERTIES(eTSEC, conf),
+    DEFINE_PROP_INT32("phy-address", eTSEC, phy_address, -1),
+    DEFINE_PROP_UINT32("phy-id", eTSEC, phy_id, 0),
 };
 
 static void etsec_class_init(ObjectClass *klass, const void *data)

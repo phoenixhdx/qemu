@@ -6542,7 +6542,16 @@ static void ppc_tr_init_disas_context(DisasContextBase *dcbase, CPUState *cs)
     ctx->has_cfar = !!(env->flags & POWERPC_FLAG_CFAR);
     ctx->has_bhrb = !!(env->flags & POWERPC_FLAG_BHRB);
 #endif
+    /*
+     * The 603/e300 software-TLB model (SOFT_6xx) also defers the TLB flush
+     * after a segment-register change (helper_store_sr sets tlb_need_flush).
+     * Without lazy flushing that pending flush is never consumed, so after a
+     * context switch (mtsr + isync) QEMU keeps the previous address space's
+     * translations and corrupts memory across fork/exec. Include it here so
+     * the pending flush is processed at isync, as the hardware requires.
+     */
     ctx->lazy_tlb_flush = env->mmu_model == POWERPC_MMU_32B
+        || env->mmu_model == POWERPC_MMU_SOFT_6xx
         || env->mmu_model & POWERPC_MMU_64;
 
     ctx->fpu_enabled = (hflags >> HFLAGS_FP) & 1;

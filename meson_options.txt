@@ -339,6 +339,8 @@ option('qcow1', type: 'feature', value: 'auto',
        description: 'qcow1 image format support')
 option('vdi', type: 'feature', value: 'auto',
        description: 'vdi image format support')
+option('hdx_ffmpeg', type: 'feature', value: 'auto',
+       description: 'the codec engine of the DaVinci-HD decodes with libavcodec (the headers of FFmpeg are needed; the library is loaded at run time)')
 option('vhdx', type: 'feature', value: 'auto',
        description: 'vhdx image format support')
 option('vmdk', type: 'feature', value: 'auto',

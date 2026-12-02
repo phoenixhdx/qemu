@@ -30,6 +30,7 @@
 
 #define PCA9548_CHANNEL_COUNT 8
 #define PCA9546_CHANNEL_COUNT 4
+#define PCA9544_CHANNEL_COUNT 4
 
 /*
  * struct Pca954xState - The pca954x state object.
@@ -56,6 +57,11 @@ typedef struct Pca954xClass {
     SMBusDeviceClass parent;
 
     uint8_t nchans;
+    /*
+     * PCA9542/9544 style: the control register selects one channel with
+     * bits [1:0] plus an enable bit (2), instead of a channel bitmask.
+     */
+    bool selector;
 } Pca954xClass;
 
 #define TYPE_PCA954X "pca954x"
@@ -109,7 +115,9 @@ static void pca954x_enable_channel(Pca954xState *s, uint8_t enable_mask)
      * enable it, otherwise disable, hide it.
      */
     for (i = 0; i < mc->nchans; i++) {
-        if (enable_mask & (1 << i)) {
+        if (mc->selector) {
+            s->enabled[i] = (enable_mask & 0x4) && (enable_mask & 0x3) == i;
+        } else if (enable_mask & (1 << i)) {
             s->enabled[i] = true;
         } else {
             s->enabled[i] = false;
@@ -178,6 +186,13 @@ static void pca9546_class_init(ObjectClass *klass, const void *data)
     s->nchans = PCA9546_CHANNEL_COUNT;
 }
 
+static void pca9544_class_init(ObjectClass *klass, const void *data)
+{
+    Pca954xClass *s = PCA954X_CLASS(klass);
+    s->nchans = PCA9544_CHANNEL_COUNT;
+    s->selector = true;
+}
+
 static void pca9548_class_init(ObjectClass *klass, const void *data)
 {
     Pca954xClass *s = PCA954X_CLASS(klass);
@@ -244,6 +259,11 @@ static const TypeInfo pca954x_info[] = {
         .class_size    = sizeof(Pca954xClass),
         .class_init    = pca954x_class_init,
         .abstract      = true,
+    },
+    {
+        .name          = TYPE_PCA9544,
+        .parent        = TYPE_PCA954X,
+        .class_init    = pca9544_class_init,
     },
     {
         .name          = TYPE_PCA9546,

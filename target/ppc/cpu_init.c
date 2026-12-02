@@ -379,6 +379,23 @@ static void register_e300_sprs(CPUPPCState *env)
                  SPR_NOACCESS, SPR_NOACCESS,
                  &spr_read_generic, &spr_write_generic,
                  0x00000000);
+    /* SGPRs (Linux uses SPRG4 for the software DTLB LRU on e300c2+) */
+    spr_register(env, SPR_SPRG4, "SPRG4",
+                 SPR_NOACCESS, SPR_NOACCESS,
+                 &spr_read_generic, &spr_write_generic,
+                 0x00000000);
+    spr_register(env, SPR_SPRG5, "SPRG5",
+                 SPR_NOACCESS, SPR_NOACCESS,
+                 &spr_read_generic, &spr_write_generic,
+                 0x00000000);
+    spr_register(env, SPR_SPRG6, "SPRG6",
+                 SPR_NOACCESS, SPR_NOACCESS,
+                 &spr_read_generic, &spr_write_generic,
+                 0x00000000);
+    spr_register(env, SPR_SPRG7, "SPRG7",
+                 SPR_NOACCESS, SPR_NOACCESS,
+                 &spr_read_generic, &spr_write_generic,
+                 0x00000000);
     /* Breakpoints */
     spr_register(env, SPR_DABR, "DABR",
                  SPR_NOACCESS, SPR_NOACCESS,
@@ -3361,6 +3378,8 @@ static void init_proc_e300(CPUPPCState *env)
 {
     init_proc_603(env);
     register_e300_sprs(env);
+    /* e300 cores have 8 BAT pairs, BATs 4-7 enabled by HID2[HBE] */
+    register_high_BATs(env);
 }
 
 POWERPC_FAMILY(e300)(ObjectClass *oc, const void *data)

@@ -176,3 +176,14 @@ ppc4xx_sdram_enable(const char *trace) "%s SDRAM controller"
 ppc4xx_sdram_unmap(uint64_t addr, uint64_t size) "Unmap RAM area 0x%" PRIx64 " size 0x%" PRIx64
 ppc4xx_sdram_map(uint64_t addr, uint64_t size) "Map RAM area 0x%" PRIx64 " size 0x%" PRIx64
 ppc4xx_sdram_init(uint64_t base, uint64_t size, uint32_t bcr) "Init RAM area 0x%" PRIx64 " size 0x%" PRIx64 " bcr 0x%x"
+
+# mpc83xx.c
+hdx_micro_frame(uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3, uint8_t ack) "%02x %02x %02x %02x -> ack 0x%02x"
+hdx_ir_press(uint32_t key, uint32_t reg) "key %u -> register 0x%08x"
+hdx_ir_read(uint32_t reg) "the guest reads the register: 0x%08x"
+hdx_ir_write(uint32_t val) "the guest writes the register: 0x%08x"
+hdx_monitor_ddc_nack(unsigned mon) "MON%u: the Drake routes its DDC but no monitor answers at 0x50 (NACK)"
+hdx_monitor_set(unsigned mon, int connected, const char *edid) "MON%u: connected %d, EDID %s"
+
+# hsi-9450.c
+hsi_9450_packet(int ch, uint16_t op, uint16_t len, uint16_t status, uint16_t sum) "ch%d op=0x%03x len=%u status=0x%04x sum=0x%04x"

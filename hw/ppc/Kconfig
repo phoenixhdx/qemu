@@ -148,6 +148,32 @@ config MAC_NEWWORLD
     select UNIN_PCI
     select FW_CFG_PPC
 
+config MPC83XX
+    bool
+    default y
+    depends on PPC
+    select FSL_IPIC
+    select SERIAL_MM
+    select ETSEC
+    select IDE_MMIO
+    select MPC83XX_PCI
+    select PCI_RAM_STUB
+    select PCI_BRIDGE
+    select MPC_I2C
+    select PCA954X
+    select DS1672
+    select DDC
+    select MPC83XX_SPI
+    select FSL_ELO_DMA
+    select PFLASH_CFI01
+    select UNIMP
+    select HDX_I2C_VIDEO
+    select HDX_IPC
+    select HDX_MSG_UNIT
+    select HDX_DAVINCI
+    select HDX_TRIMEDIA
+    select HDX_DM642
+
 config E500
     bool
     imply AT24C

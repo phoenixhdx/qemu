@@ -97,6 +97,10 @@ struct eTSEC {
 
     NICState *nic;
     NICConf   conf;
+    /* MII address the PHY answers at; -1: all addresses */
+    int32_t   phy_address;
+    /* PHY identifier (MII regs 2/3); 0: not reported */
+    uint32_t  phy_id;
 
     /* Tx */
 

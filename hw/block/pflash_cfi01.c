@@ -80,6 +80,7 @@ struct PFlashCFI01 {
     uint8_t cfi_table[0x52];
     uint64_t counter;
     uint32_t writeblock_size;
+    uint8_t writeblock_log2;    /* buffer size advertised in CFI; 0 = auto */
     MemoryRegion mem;
     char *name;
     void *storage;
@@ -753,7 +754,14 @@ static void pflash_cfi01_fill_cfi_table(PFlashCFI01 *pfl)
     pfl->cfi_table[0x28] = 0x02;
     pfl->cfi_table[0x29] = 0x00;
     /* Max number of bytes in multi-bytes write */
-    if (pfl->bank_width == 1) {
+    if (pfl->writeblock_log2) {
+        /*
+         * As the real part says (e.g. 5 = 32 bytes on an Intel 28F640J3):
+         * old firmware such as U-Boot 1.2.0 sends the word count of a
+         * buffered write in one byte, and breaks on bigger buffers.
+         */
+        pfl->cfi_table[0x2A] = pfl->writeblock_log2;
+    } else if (pfl->bank_width == 1) {
         pfl->cfi_table[0x2A] = 0x08;
     } else {
         pfl->cfi_table[0x2A] = 0x0B;
@@ -917,6 +925,7 @@ static const Property pflash_cfi01_properties[] = {
     DEFINE_PROP_UINT8("width", PFlashCFI01, bank_width, 0),
     DEFINE_PROP_UINT8("device-width", PFlashCFI01, device_width, 0),
     DEFINE_PROP_UINT8("max-device-width", PFlashCFI01, max_device_width, 0),
+    DEFINE_PROP_UINT8("writeblock-log2", PFlashCFI01, writeblock_log2, 0),
     DEFINE_PROP_BIT("big-endian", PFlashCFI01, features, PFLASH_BE, 0),
     DEFINE_PROP_BIT("secure", PFlashCFI01, features, PFLASH_SECURE, 0),
     DEFINE_PROP_UINT16("id0", PFlashCFI01, ident0, 0),

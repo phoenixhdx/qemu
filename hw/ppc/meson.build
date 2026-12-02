@@ -80,6 +80,10 @@ ppc_ss.add(when: 'CONFIG_MAC_NEWWORLD', if_true: files('mac_newworld.c'))
 # e500
 ppc_ss.add(when: 'CONFIG_E500PLAT', if_true: files('e500plat.c'))
 ppc_ss.add(when: 'CONFIG_MPC8544DS', if_true: files('mpc8544ds.c'))
+ppc_ss.add(when: 'CONFIG_MPC83XX', if_true: files(
+  'mpc83xx.c',
+  'hsi-9450.c',
+))
 ppc_ss.add(when: 'CONFIG_E500', if_true: files(
   'e500.c',
   'mpc8544_guts.c',

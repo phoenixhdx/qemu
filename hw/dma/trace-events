@@ -47,3 +47,7 @@ pl330_iomem_read(uint32_t addr, uint32_t data) "addr: 0x%08"PRIx32" data: 0x%08"
 
 # xilinx_axidma.c
 xilinx_axidma_loading_desc_fail(uint32_t res) "error:%u"
+
+# fsl_elo_dma.c
+fsl_elo_dma_direct(int ch, uint32_t src, uint32_t dst, uint32_t len) "ch%d direct 0x%08x -> 0x%08x len %u"
+fsl_elo_dma_desc(int ch, uint32_t desc, uint32_t src, uint32_t dst, uint32_t len, uint32_t next) "ch%d desc 0x%08x: 0x%08x -> 0x%08x len %u next 0x%08x"

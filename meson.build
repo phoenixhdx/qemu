@@ -792,6 +792,15 @@ if host_os == 'linux'
                         language: all_languages)
 endif
 
+# The codec engine of the DaVinci-HD (hw/misc/hdx-davinci-codec.c) can use
+# the decoder of the host (libavcodec) to decode the frames for real.  The
+# headers of FFmpeg are an optional dependency: when they are not there the
+# model produces a test pattern and says so.  The option "hdx_ffmpeg" can be
+# used to forbid them even when they are installed.
+if get_option('hdx_ffmpeg').disabled()
+  add_project_arguments('-DHDX_NO_FFMPEG', language: 'c')
+endif
+
 add_project_arguments('-iquote', '.',
                       '-iquote', meson.current_source_dir(),
                       '-iquote', meson.current_source_dir() / 'include',

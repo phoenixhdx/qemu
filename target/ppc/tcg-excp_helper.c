@@ -297,6 +297,19 @@ void ppc_cpu_do_transaction_failed(CPUState *cs, hwaddr physaddr,
         }
         break;
 #endif
+    case POWERPC_EXCP_6xx:
+        /*
+         * The 603e/e300: a bus error is the TEA of the bus, a machine
+         * check with SRR1 bit 13 (0x00040000) [e300 Core Reference Manual,
+         * §5.5.2].  Only for MEMTX_ERROR, the answer of a device that
+         * models the TEA (the mpc83xx board, for an address with no LAW);
+         * an unassigned address of a board keeps the old behaviour.
+         */
+        if (response != MEMTX_ERROR) {
+            return;
+        }
+        env->error_code = 0x00040000;
+        break;
     default:
         /*
          * TODO: Check behaviour for other CPUs, for now do nothing.
@@ -528,9 +541,22 @@ static void do_rfi(CPUPPCState *env, target_ulong nip, target_ulong msr)
     check_tlb_flush(env, false);
 }
 
+/*
+ * On 603-class cores (incl. e300) rfi only copies SRR1[0,5-9,16-23,25-27,
+ * 30-31] into the MSR; the other bits are left unchanged.  Linux' software
+ * TLB miss handlers return with the 603-specific key/way bits still set in
+ * SRR1[12-15] and rely on this, otherwise MSR[ILE] gets set.
+ */
+#define RFI_603_SRR1_MASK 0x87c0ff73ul
+
 void helper_rfi(CPUPPCState *env)
 {
-    do_rfi(env, env->spr[SPR_SRR0], env->spr[SPR_SRR1] & 0xfffffffful);
+    target_ulong msr = env->spr[SPR_SRR1] & 0xfffffffful;
+
+    if (env->mmu_model == POWERPC_MMU_SOFT_6xx) {
+        msr = (msr & RFI_603_SRR1_MASK) | (env->msr & ~RFI_603_SRR1_MASK);
+    }
+    do_rfi(env, env->spr[SPR_SRR0], msr);
 }
 
 #ifdef TARGET_PPC64

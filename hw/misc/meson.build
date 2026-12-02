@@ -1,5 +1,6 @@
 system_ss.add(when: 'CONFIG_APPLESMC', if_true: files('applesmc.c'))
 system_ss.add(when: 'CONFIG_EDU', if_true: files('edu.c'))
+system_ss.add(when: 'CONFIG_PCI_RAM_STUB', if_true: files('pci-ram-stub.c'))
 system_ss.add(when: 'CONFIG_FW_CFG_DMA', if_true: files('vmcoreinfo.c'))
 system_ss.add(when: 'CONFIG_ISA_DEBUG', if_true: files('debugexit.c'))
 system_ss.add(when: 'CONFIG_ISA_TESTDEV', if_true: files('pc-testdev.c'))
@@ -153,6 +154,16 @@ system_ss.add(when: 'CONFIG_NRF51_SOC', if_true: files('nrf51_rng.c'))
 system_ss.add(when: 'CONFIG_GRLIB', if_true: files('grlib_ahb_apb_pnp.c'))
 
 system_ss.add(when: 'CONFIG_I2C_ECHO', if_true: files('i2c-echo.c'))
+system_ss.add(when: 'CONFIG_HDX_I2C_VIDEO', if_true: files('hdx-i2c-video.c'))
+system_ss.add(when: 'CONFIG_HDX_IPC', if_true: files('hdx-ipc.c'))
+system_ss.add(when: 'CONFIG_HDX_MSG_UNIT', if_true: files('hdx-msg-unit.c'))
+system_ss.add(when: 'CONFIG_HDX_DAVINCI', if_true: files('hdx-davinci.c'))
+system_ss.add(when: 'CONFIG_HDX_DAVINCI', if_true: files('hdx-davinci-codec.c'))
+system_ss.add(when: 'CONFIG_HDX_DAVINCI', if_true: files('hdx-davinci-net.c'))
+system_ss.add(when: 'CONFIG_HDX_TRIMEDIA', if_true: files('hdx-trimedia.c'))
+system_ss.add(when: 'CONFIG_HDX_DM642', if_true: files('hdx-dm642.c', 'hdx-dm642-fw.c'))
+system_ss.add(when: 'CONFIG_HDX_FPGA_UART', if_true: files('hdx-fpga-uart.c'))
+system_ss.add(when: 'CONFIG_HDX_FPGA_UART', if_true: files('hdx-pixelworks.c'))
 
 system_ss.add(when: 'CONFIG_AVR_POWER', if_true: files('avr_power.c'))
 

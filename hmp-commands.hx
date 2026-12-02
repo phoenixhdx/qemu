@@ -1839,6 +1839,34 @@ ERST
 #endif
 
     {
+        .name       = "hdx_dm642",
+        .args_type  = "index:l,cmd:s,a1:l?,a2:l?,a3:l?,a4:l?",
+        .params     = "index cmd [a1] [a2] [a3] [a4]",
+        .help       = "the TI DM642 video DSP of the HDX: inject a frame in its SDRAM and launch its DMA",
+        .cmd        = hmp_hdx_dm642,
+    },
+
+SRST
+``hdx_dm642`` *index* *cmd* [*a1*] [*a2*] [*a3*] [*a4*]
+  Talk to the DM642 number *index* (0 to 3) of the Polycom HDX.  The
+  command *cmd* is one of:
+
+  ``dump``
+    show the registers and the counters of the DSP.
+
+  ``fill`` *dsp_addr* *len* *byte*
+    fill *len* bytes at the address *dsp_addr* of the SDRAM of the DSP.
+
+  ``dma`` *dsp_addr* *pci_addr* *len*
+    program the DMA of the DSP (*dsp_addr* in its SDRAM, *pci_addr* in the
+    bus) and launch it with *len* bytes.
+
+  ``frame`` *dsp_addr* *pci_addr* *w* *h*
+    draw the bars of colour in the SDRAM of the DSP and launch the DMA
+    that carries them to *pci_addr*.
+ERST
+
+    {
         .name       = "xen-event-inject",
         .args_type  = "port:i",
         .params     = "port",
