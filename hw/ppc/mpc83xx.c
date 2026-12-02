@@ -2783,8 +2783,16 @@ static bool hdx_monitor_load_edid(unsigned int out, const char *spec,
         return true;
     }
     if (!spec || !*spec) {
+        /*
+         * A 60 Hz, como un monitor de verdad y como "WxH" sin "@Hz": con 0
+         * qemu_edid_generate() pone el preferido a 75 Hz, ofdrm lo descarta
+         * (solo deja 59-61 Hz) y hdx-mixer, sin preferido, toma el modo mas
+         * grande del EDID (1920x1080) tambien en MON2: una segunda pantalla
+         * 1080p que un monitor 1024x768 de verdad no pide, y con la que el
+         * HDX emulado se quedaba sin RAM (make emulate, 2026-12-02).
+         */
         hdx_edid_monitor(buf, 128, out == HDX_OUT_MON1 ? 1920 : 1024,
-                         out == HDX_OUT_MON1 ? 1080 : 768, 0, false, NULL,
+                         out == HDX_OUT_MON1 ? 1080 : 768, 60000, false, NULL,
                          hdx_output_rotation[out]);
         len = 128;
     } else if (g_str_has_prefix(spec, "base64:")) {
